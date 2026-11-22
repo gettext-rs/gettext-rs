@@ -1,0 +1,29 @@
+name: Build & test in a conda environment
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build_and_test_conda:
+    name: "conda on ${{ matrix.os }}"
+    runs-on: ${{ matrix.os }}
+
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+
+    env:
+      GETTEXT_SYSTEM: 1
+
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v6
+
+      - uses: prefix-dev/setup-pixi@v0.11.3
+        with:
+          run-install: false
+
+      - name: Run tests
+        run: pixi exec -s gettext -s rust -s c-compiler -- cargo test --workspace --exclude systest
