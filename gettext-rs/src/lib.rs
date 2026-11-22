@@ -93,7 +93,7 @@ extern crate libc;
 use std::ffi::CStr;
 use std::ffi::CString;
 use std::io;
-use std::os::raw::{c_int, c_ulong};
+use std::os::raw::c_ulong;
 use std::path::PathBuf;
 
 mod text_domain;
@@ -101,52 +101,48 @@ pub use text_domain::{TextDomain, TextDomainError};
 pub mod getters;
 
 /// Locale category enum ported from locale.h.
+///
+/// Not all categories are available on every platform, see [POSIX][posix], the
+/// [Windows C runtime][windows] and [glibc][glibc] for details.
+///
+/// [posix]: https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/locale.h.html
+/// [windows]: https://learn.microsoft.com/en-us/cpp/c-runtime-library/reference/setlocale-wsetlocale
+/// [glibc]: https://sourceware.org/glibc/manual/latest/html_node/Locale-Categories.html
 #[derive(Debug, PartialEq, Clone, Copy)]
 pub enum LocaleCategory {
     /// Character classification and case conversion.
-    LcCType = 0,
+    LcCType = libc::LC_CTYPE as isize,
     /// Non-monetary numeric formats.
-    LcNumeric = 1,
+    LcNumeric = libc::LC_NUMERIC as isize,
     /// Date and time formats.
-    LcTime = 2,
+    LcTime = libc::LC_TIME as isize,
     /// Collation order.
-    LcCollate = 3,
+    LcCollate = libc::LC_COLLATE as isize,
     /// Monetary formats.
-    LcMonetary = 4,
+    LcMonetary = libc::LC_MONETARY as isize,
     /// Formats of informative and diagnostic messages and interactive responses.
-    LcMessages = 5,
+    #[cfg(not(windows))]
+    LcMessages = libc::LC_MESSAGES as isize,
     /// For all.
-    LcAll = 6,
+    LcAll = libc::LC_ALL as isize,
     /// Paper size.
-    LcPaper = 7,
+    #[cfg(all(unix, target_env = "gnu"))]
+    LcPaper = libc::LC_PAPER as isize,
     /// Name formats.
-    LcName = 8,
+    #[cfg(all(unix, target_env = "gnu"))]
+    LcName = libc::LC_NAME as isize,
     /// Address formats and location information.
-    LcAddress = 9,
+    #[cfg(all(unix, target_env = "gnu"))]
+    LcAddress = libc::LC_ADDRESS as isize,
     /// Telephone number formats.
-    LcTelephone = 10,
+    #[cfg(all(unix, target_env = "gnu"))]
+    LcTelephone = libc::LC_TELEPHONE as isize,
     /// Measurement units (Metric or Other).
-    LcMeasurement = 11,
+    #[cfg(all(unix, target_env = "gnu"))]
+    LcMeasurement = libc::LC_MEASUREMENT as isize,
     /// Metadata about the locale information.
-    LcIdentification = 12,
-}
-
-impl LocaleCategory {
-    fn to_raw(self) -> Option<c_int> {
-        match self {
-            LocaleCategory::LcCType => Some(libc::LC_CTYPE),
-            LocaleCategory::LcNumeric => Some(libc::LC_NUMERIC),
-            LocaleCategory::LcTime => Some(libc::LC_TIME),
-            LocaleCategory::LcCollate => Some(libc::LC_COLLATE),
-            LocaleCategory::LcMonetary => Some(libc::LC_MONETARY),
-            LocaleCategory::LcAll => Some(libc::LC_ALL),
-            #[cfg(not(windows))]
-            LocaleCategory::LcMessages => Some(libc::LC_MESSAGES),
-            // glibc-only categories
-            _ if cfg!(all(unix, target_env = "gnu")) => Some(self as c_int),
-            _ => None,
-        }
-    }
+    #[cfg(all(unix, target_env = "gnu"))]
+    LcIdentification = libc::LC_IDENTIFICATION as isize,
 }
 
 /// Translate msgid to localized message from the default domain.
@@ -475,7 +471,7 @@ where
 pub unsafe fn setlocale<T: Into<Vec<u8>>>(category: LocaleCategory, locale: T) -> Option<Vec<u8>> {
     let c = CString::new(locale).expect("`locale` contains an internal 0 byte");
     unsafe {
-        let ret = ffi::setlocale(category.to_raw()?, c.as_ptr());
+        let ret = ffi::setlocale(category as i32, c.as_ptr());
         if ret.is_null() {
             None
         } else {
@@ -631,7 +627,7 @@ mod tests {
     #[test]
     #[should_panic(expected = "`msgid` contains an internal 0 byte")]
     fn dcgettext_panics_on_zero_in_msgid() {
-        dcgettext("world", "yet \0 another\0 one", LocaleCategory::LcMessages);
+        dcgettext("world", "yet \0 another\0 one", LocaleCategory::LcAll);
     }
 
     #[test]

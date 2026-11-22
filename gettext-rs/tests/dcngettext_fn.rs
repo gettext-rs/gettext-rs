@@ -22,6 +22,7 @@ fn main() {
         "initialized_domain".as_bytes()
     );
 
+    #[cfg(not(windows))]
     assert_eq!(
         dcngettext(
             "bound_domain",
@@ -32,6 +33,7 @@ fn main() {
         ),
         "Hello, World!"
     );
+    #[cfg(not(windows))]
     assert_eq!(
         dcngettext(
             "bound_domain",
