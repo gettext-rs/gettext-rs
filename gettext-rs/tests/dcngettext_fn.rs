@@ -22,25 +22,23 @@ fn main() {
         "initialized_domain".as_bytes()
     );
 
-    #[cfg(not(windows))]
     assert_eq!(
         dcngettext(
             "bound_domain",
             "Hello, World!",
             "Hello, Worlds!",
             1,
-            LocaleCategory::LcMessages
+            LocaleCategory::LcCType
         ),
         "Hello, World!"
     );
-    #[cfg(not(windows))]
     assert_eq!(
         dcngettext(
             "bound_domain",
             "Hello, World!",
             "Hello, Worlds!",
             2,
-            LocaleCategory::LcMessages
+            LocaleCategory::LcCType
         ),
         "Hello, Worlds!"
     );
