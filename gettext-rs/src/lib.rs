@@ -103,11 +103,12 @@ pub mod getters;
 /// Locale category enum ported from locale.h.
 ///
 /// Not all categories are available on every platform, see [POSIX][posix], the
-/// [Windows C runtime][windows] and [glibc][glibc] for details.
+/// [Windows C runtime][windows], [glibc][glibc], and [locale(5)][man-locale] for details.
 ///
 /// [posix]: https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/locale.h.html
 /// [windows]: https://learn.microsoft.com/en-us/cpp/c-runtime-library/reference/setlocale-wsetlocale
 /// [glibc]: https://sourceware.org/glibc/manual/latest/html_node/Locale-Categories.html
+/// [man-locale]: https://www.man7.org/linux/man-pages/man5/locale.5.html
 #[derive(Debug, PartialEq, Clone, Copy)]
 pub enum LocaleCategory {
     /// Character classification and case conversion.
