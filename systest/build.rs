@@ -6,6 +6,8 @@ use std::process::{self, Command};
 
 fn main() {
     let mut cfg = ctest::TestGenerator::new();
+    // Windows-only types are not accessible from the generated tests
+    cfg.skip_private(true);
 
     let target = env::var("TARGET").unwrap();
     if target.contains("freebsd") {
