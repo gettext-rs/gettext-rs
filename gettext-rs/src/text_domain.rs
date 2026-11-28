@@ -72,8 +72,8 @@ impl error::Error for TextDomainError {
 /// UTF-8](./index.html#utf-8-is-required).
 /// - Current user's locale is selected by default. You can override this behaviour by calling
 /// [`locale`].
-/// - [`LocaleCategory::LcMessages`] is used when calling [`setlocale`]. Use [`locale_category`]
-/// to override.
+/// - [`LocaleCategory::LcMessages`] (`LocaleCategory::LcAll` on Windows) is used when calling
+/// [`setlocale`]. Use [`locale_category`] to override.
 /// - System data paths are searched by default (see below for details). Use
 /// [`skip_system_data_paths`] to limit the search to user-provided paths.
 ///
@@ -186,7 +186,10 @@ impl TextDomain {
         TextDomain {
             domainname: domainname.into(),
             locale: None,
+            #[cfg(not(windows))]
             locale_category: LocaleCategory::LcMessages,
+            #[cfg(windows)]
+            locale_category: LocaleCategory::LcAll,
             codeset: "UTF-8".to_string(),
             pre_paths: vec![],
             post_paths: vec![],
@@ -209,7 +212,8 @@ impl TextDomain {
         self
     }
 
-    /// Override the `locale_category`. Default is [`LocaleCategory::LcMessages`].
+    /// Override the `locale_category`. Default is [`LocaleCategory::LcMessages`]
+    /// (`LocaleCategory::LcAll` on Windows).
     ///
     /// # Examples
     ///
@@ -466,7 +470,10 @@ mod tests {
         let text_domain = TextDomain::new("test");
         assert_eq!("test".to_owned(), text_domain.domainname);
         assert!(text_domain.locale.is_none());
+        #[cfg(not(windows))]
         assert_eq!(LocaleCategory::LcMessages, text_domain.locale_category);
+        #[cfg(windows)]
+        assert_eq!(LocaleCategory::LcAll, text_domain.locale_category);
         assert_eq!(text_domain.codeset, "UTF-8");
         assert!(text_domain.pre_paths.is_empty());
         assert!(text_domain.post_paths.is_empty());

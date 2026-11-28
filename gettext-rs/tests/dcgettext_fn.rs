@@ -23,7 +23,7 @@ fn main() {
     );
 
     assert_eq!(
-        dcgettext("bound_domain", "Hello, World!", LocaleCategory::LcMessages),
+        dcgettext("bound_domain", "Hello, World!", LocaleCategory::LcCType),
         "Hello, World!"
     );
 }

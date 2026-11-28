@@ -28,7 +28,7 @@ fn main() {
             "Hello, World!",
             "Hello, Worlds!",
             1,
-            LocaleCategory::LcMessages
+            LocaleCategory::LcCType
         ),
         "Hello, World!"
     );
@@ -38,7 +38,7 @@ fn main() {
             "Hello, World!",
             "Hello, Worlds!",
             2,
-            LocaleCategory::LcMessages
+            LocaleCategory::LcCType
         ),
         "Hello, Worlds!"
     );
