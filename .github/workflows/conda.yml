@@ -6,16 +6,21 @@ on:
 
 jobs:
   build_and_test_conda:
-    name: "conda on ${{ matrix.os }}"
+    name: "ci/run.sh in conda on ${{ matrix.os }}"
     runs-on: ${{ matrix.os }}
+    env:
+      TERM: dumb
+      GETTEXT_SYSTEM: 1
+      TARGET: ${{ matrix.target }}
 
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-latest, windows-latest]
-
-    env:
-      GETTEXT_SYSTEM: 1
+        include:
+          - os: macos-latest
+            target: aarch64-apple-darwin
+          - os: windows-latest
+            target: x86_64-pc-windows-msvc
 
     steps:
       - name: Check out the code
@@ -25,5 +30,6 @@ jobs:
         with:
           run-install: false
 
-      - name: Run tests
-        run: pixi exec -s gettext -s rust -s c-compiler -- cargo test --workspace --exclude systest
+      - name: ./ci/run.sh
+        shell: bash
+        run: pixi exec -s gettext -s rust -s c-compiler -- sh ci/run.sh

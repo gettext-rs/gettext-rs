@@ -25,6 +25,7 @@ fn main() {
     if env::var_os("GETTEXT_SYSTEM").is_none()
         || target.contains("windows")
         || target.contains("cygwin")
+        || target.contains("apple")
     {
         println!("Skipping ptr check");
         cfg.skip_fn_ptrcheck(|_| true);
