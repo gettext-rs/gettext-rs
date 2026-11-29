@@ -80,3 +80,8 @@ path = "../gettext-sys"
 [dependencies]
 libc = "0.2"
 locale_config = "0.3"
+
+# On docs.rs, skip compiling GNU gettext from source because it's not important
+# for building the documentation.
+[package.metadata.docs.rs]
+rustc-args = ["--cfg", "gettext-system"]

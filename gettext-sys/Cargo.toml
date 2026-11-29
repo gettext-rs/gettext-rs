@@ -21,3 +21,8 @@ gettext-system = []
 [build-dependencies]
 cc = "1.0"
 temp-dir = "0.1.11"
+
+# On docs.rs, skip compiling GNU gettext from source because it's not important
+# for building the documentation.
+[package.metadata.docs.rs]
+rustc-args = ["--cfg", "gettext-system"]
