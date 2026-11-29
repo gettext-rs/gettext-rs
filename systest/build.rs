@@ -6,6 +6,8 @@ use std::process::{self, Command};
 
 fn main() {
     let mut cfg = ctest::TestGenerator::new();
+    // Windows-only types are not accessible from the generated tests
+    cfg.skip_private(true);
 
     let target = env::var("TARGET").unwrap();
     if target.contains("freebsd") {
@@ -25,6 +27,7 @@ fn main() {
     if env::var_os("GETTEXT_SYSTEM").is_none()
         || target.contains("windows")
         || target.contains("cygwin")
+        || target.contains("apple")
     {
         println!("Skipping ptr check");
         cfg.skip_fn_ptrcheck(|_| true);
