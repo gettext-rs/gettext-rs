@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.27.1 - 2026-11-29
+
+### Added
+
+- Support for Conda package manager environments when building with
+    gettext-system feature (Felix Häcker)
+- Support for Yocto cross-compilation environments when building with
+    gettext-system feature (Simon Hausmann)
+
+
+
 ## 0.27.0 - 2026-08-05
 
 This release breaks an unwritten rule: version of gettext-sys crate no longer

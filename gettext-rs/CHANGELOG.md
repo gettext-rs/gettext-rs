@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.9.0 - 2026-11-29
+
+### Fixed
+
+- `LocaleCategory` variants are now mapped into platform-specific values, which
+    fixes e.g. crashes on Windows (where values don't match *nix ones). Values
+    that aren't supported on the target platform are now hidden, so you'll get
+    a compilation error instead of runtime error. This change adds a dependency
+    on libc crate (#170) (Felix Häcker)
+
+
+
 ## 0.8.0 - 2026-08-05
 
 ### Changed
